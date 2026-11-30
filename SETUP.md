@@ -29,6 +29,9 @@ Follow these steps when the user asks you to set up this machine from nexus.
    `agy plugin validate antigravity --strict` and `agy plugin list` to confirm
    the `nexus` plugin is valid and listed.
 8. Report any backup folder path printed by `install.sh`.
+9. If this machine has platform constraints such as cluster queues, scratch
+   quotas, or non-standard tool paths, suggest running `/add-rule` to record
+   them in untracked `~/nexus/rules/local.md` and `~/nexus/rules/local/`.
 
 ## Saving local setup changes
 
@@ -45,7 +48,8 @@ When the user asks you to save their current setup, follow these steps.
    `main`, only after the user approves.
 
 Track only shared rules, skills, sub-agents, hooks, mods, CLI tools, and
-sanitized `claude/settings.json` keys. Never copy `~/.claude.json`,
-`~/.claude/history.jsonl`, `~/.claude/projects/`,
-`~/.gemini/config/config.json`, `~/.gemini/antigravity-cli/`, or other account
-and session data into this repo.
+sanitized `claude/settings.json` keys. Never copy `rules/local.md`,
+`rules/local/`, `~/.claude.json`, `~/.claude/history.jsonl`,
+`~/.claude/projects/`, `~/.gemini/config/config.json`,
+`~/.gemini/antigravity-cli/`, or other machine-local, account, and session
+data into this repo.

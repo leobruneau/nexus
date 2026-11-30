@@ -9,6 +9,7 @@ Paths are relative to the nexus root, the folder that holds this file.
 | Need | Path |
 |---|---|
 | Shared global instructions | `rules/global.md` |
+| Local machine instructions | `rules/local.md`, `rules/local/<topic>.md` |
 | Shared skills | `skills/<name>/SKILL.md` |
 | Claude Code config | `claude/CLAUDE.md`, `claude/settings.json`, `claude/hooks/`, `claude/agents/`, `claude/mods/` |
 | Antigravity CLI plugin | `antigravity/plugin.json`, `antigravity/rules/AGENTS.md`, `antigravity/agents/`, `antigravity/skills/`, `antigravity/hooks.json`, `antigravity/hooks/` |

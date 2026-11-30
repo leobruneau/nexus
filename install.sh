@@ -159,11 +159,19 @@ link_item() {
   if ((dry)); then echo "would: link $rel"; else echo "link    $rel"; fi
 }
 
+if [[ -e "$repo/rules/local.md" ]]; then
+  echo "ok      rules/local.md"
+else
+  run touch "$repo/rules/local.md"
+  if (( ! dry )); then echo "create  rules/local.md"; fi
+fi
+
 if ((install_claude)); then
-  run mkdir -p "$claude_dest/skills" "$claude_dest/mods" "$claude_dest/hooks"
+  run mkdir -p "$claude_dest/rules" "$claude_dest/skills" "$claude_dest/mods" "$claude_dest/hooks"
 
   link_item "$claude_src/CLAUDE.md" "$claude_dest/CLAUDE.md" "$claude_backup" "CLAUDE.md"
   link_item "$repo/rules/global.md" "$claude_dest/nexus-global.md" "$claude_backup" "nexus-global.md"
+  link_item "$repo/rules/local.md" "$claude_dest/rules/nexus-local.md" "$claude_backup" "rules/nexus-local.md"
 
   for d in "$repo"/skills/*/ "$claude_src"/skills/*/; do
     [[ -d "$d" ]] || continue
@@ -238,10 +246,31 @@ if ((install_claude)); then
 fi
 
 if ((install_agy)); then
-  run mkdir -p "$agy_dest/plugins" "$agy_dest/skills" "$agy_app_data/skills"
+  run mkdir -p "$agy_dest/plugins" "$agy_dest/rules" "$agy_dest/skills" "$agy_app_data/skills"
 
   link_item "$agy_src" "$agy_dest/plugins/nexus" "$agy_backup" "plugins/nexus"
   link_item "$repo/rules/global.md" "$agy_dest/nexus-global.md" "$agy_backup" "nexus-global.md"
+  link_item "$repo/rules/local.md" "$agy_dest/nexus-local.md" "$agy_backup" "nexus-local.md"
+
+  agy_local_rule="$agy_dest/rules/nexus-local.md"
+  agy_local_rule_content=$'---\ntrigger: always_on\n---\n\n@[Local instructions](../nexus-local.md)'
+  if [[ -f "$agy_local_rule" && ! -L "$agy_local_rule" ]] && cmp -s "$agy_local_rule" <(printf '%s\n' "$agy_local_rule_content"); then
+    echo "ok      rules/nexus-local.md"
+  else
+    if [[ -e "$agy_local_rule" || -L "$agy_local_rule" ]]; then
+      run mkdir -p "$agy_backup/rules"
+      run mv "$agy_local_rule" "$agy_backup/rules/nexus-local.md"
+      if ((dry)); then echo "would: backup rules/nexus-local.md"; else echo "backup  rules/nexus-local.md"; fi
+    fi
+    if ((dry)); then
+      echo "would: write rules/nexus-local.md"
+    else
+      tmp_agy_local="$(mktemp "$agy_dest/rules/.nexus-local.tmp.XXXXXX")"
+      printf '%s\n' "$agy_local_rule_content" > "$tmp_agy_local"
+      mv -f "$tmp_agy_local" "$agy_local_rule"
+      echo "write   rules/nexus-local.md"
+    fi
+  fi
 
   for d in "$repo"/skills/*/ "$agy_src"/skills/*/; do
     [[ -d "$d" ]] || continue

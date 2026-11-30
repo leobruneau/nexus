@@ -2,6 +2,8 @@
 *.bak
 /repos/*
 !/repos/.gitkeep
+/rules/local.md
+/rules/local/
 .claude/worktrees/
 claude/mods/*/.claude-plugin/types/
 __pycache__/
