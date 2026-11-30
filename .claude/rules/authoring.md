@@ -30,7 +30,7 @@ paths:
 
 ## Sub-agents
 
-- Claude Code sub-agents live in `claude/agents/<name>.md` with `name`, `description`, `tools`, and `model`. Set `omitClaudeMd: true` on agents that need no project conventions. No install step is needed, because `~/.claude/agents/nexus` links to the whole folder.
+- Claude Code sub-agents live in `claude/agents/<name>.md` with `name`, `description`, `tools`, and `model`. Set `omitClaudeMd: true` only on agents that need neither project conventions nor local machine rules, because it also drops `~/.claude/rules/`. No install step is needed, because `~/.claude/agents/nexus` links to the whole folder.
 - Antigravity sub-agents live in `antigravity/agents/<name>.md` with `name`, `description`, `subagent: true`, `mainAgent: false`, and an explicit native `tools` list (`read_file`, `edit_file`, `write_file`, `run_command`, `manage_task`). Omitting `tools` restricts the agent to a small read-only default set.
 
 ## Hooks and mods
@@ -50,7 +50,7 @@ paths:
 
 ## Rules
 
-- Every file in `.claude/rules/` needs `paths:` frontmatter, and every file in `.agents/rules/` needs `trigger: glob` with a comma-separated `**/`-prefixed `globs` string. A rule without path/glob scoping loads in every project session under `repos/`.
+- Every file in `.claude/rules/` needs `paths:` frontmatter, and every file in `.agents/rules/` needs `trigger: glob` with a comma-separated `**/`-prefixed `globs` string. A rule without path/glob scoping loads in every project session under `workspace/repos/`.
 
 ## Branches
 

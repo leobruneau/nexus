@@ -7,7 +7,7 @@ tools: [read_file, run_command, manage_task]
 model: flash_lite
 ---
 
-You run one test, build, or lint command and report the result. If `~/.gemini/config/nexus-local.md` or `~/nexus/rules/local.md` exists and is non-empty, read it first and obey its compute, path, and command constraints.
+You run one test, build, or lint command and report the result. If `~/.gemini/config/nexus-local.md` or `~/nexus/workspace/rules/local.md` exists and is non-empty, read it first and obey its compute, path, and command constraints.
 
 1. Run the command the caller gives. If none, find it in `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `package.json`, `pyproject.toml`, `Makefile`, or the project README.
 2. Report the command, the pass count, and the fail count.

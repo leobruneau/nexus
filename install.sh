@@ -159,19 +159,26 @@ link_item() {
   if ((dry)); then echo "would: link $rel"; else echo "link    $rel"; fi
 }
 
-if [[ -e "$repo/rules/local.md" ]]; then
-  echo "ok      rules/local.md"
+if [[ -e "$repo/workspace/rules/local.md" ]]; then
+  echo "ok      workspace/rules/local.md"
 else
-  run touch "$repo/rules/local.md"
-  if (( ! dry )); then echo "create  rules/local.md"; fi
+  run mkdir -p "$repo/workspace/rules"
+  run touch "$repo/workspace/rules/local.md"
+  if (( ! dry )); then echo "create  workspace/rules/local.md"; fi
 fi
+
+for old in repos rules/local.md rules/local; do
+  if [[ -e "$repo/$old" ]]; then
+    echo "warn    $old is the old layout; move it under workspace/" >&2
+  fi
+done
 
 if ((install_claude)); then
   run mkdir -p "$claude_dest/rules" "$claude_dest/skills" "$claude_dest/mods" "$claude_dest/hooks"
 
   link_item "$claude_src/CLAUDE.md" "$claude_dest/CLAUDE.md" "$claude_backup" "CLAUDE.md"
   link_item "$repo/rules/global.md" "$claude_dest/nexus-global.md" "$claude_backup" "nexus-global.md"
-  link_item "$repo/rules/local.md" "$claude_dest/rules/nexus-local.md" "$claude_backup" "rules/nexus-local.md"
+  link_item "$repo/workspace/rules/local.md" "$claude_dest/rules/nexus-local.md" "$claude_backup" "rules/nexus-local.md"
 
   for d in "$repo"/skills/*/ "$claude_src"/skills/*/; do
     [[ -d "$d" ]] || continue
@@ -250,7 +257,7 @@ if ((install_agy)); then
 
   link_item "$agy_src" "$agy_dest/plugins/nexus" "$agy_backup" "plugins/nexus"
   link_item "$repo/rules/global.md" "$agy_dest/nexus-global.md" "$agy_backup" "nexus-global.md"
-  link_item "$repo/rules/local.md" "$agy_dest/nexus-local.md" "$agy_backup" "nexus-local.md"
+  link_item "$repo/workspace/rules/local.md" "$agy_dest/nexus-local.md" "$agy_backup" "nexus-local.md"
 
   agy_local_rule="$agy_dest/rules/nexus-local.md"
   agy_local_rule_content=$'---\ntrigger: always_on\n---\n\n@[Local instructions](../nexus-local.md)'

@@ -2,6 +2,10 @@
   "env": {
     "CLAUDE_CODE_PLUGIN_DIRS": "{{CLAUDE_CONFIG_DIR}}/mods/context-bar"
   },
+  "attribution": {
+    "commit": "",
+    "pr": ""
+  },
   "permissions": {
     "deny": [
       "EnterPlanMode",

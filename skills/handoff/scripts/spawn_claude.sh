@@ -371,6 +371,7 @@ HANDOFF=${done_path}
 fi
 
 cat <<EOF
+Handoff claimed: $done_path
 session_id: $id
 session_name: $session_name
 handoff: $done_path

@@ -3,7 +3,7 @@
 Nexus is a home repository for a shared Claude Code and Antigravity CLI setup.
 It holds shared global rules, skills, harness-specific configs, sub-agents,
 hooks, and CLI tools, and `install.sh` links them into `~/.claude` and
-`~/.gemini/config`. Clone project repos inside it under `repos/`.
+`~/.gemini/config`. Clone project repos inside it under `workspace/repos/`.
 
 ## Layout
 
@@ -14,7 +14,6 @@ install.sh, capture.sh           install and reverse-sync scripts
 .claude/rules/authoring.md       authoring rules for Claude Code
 .agents/rules/authoring.md       authoring rules for Antigravity CLI
 rules/global.md                  shared global rules (writing, engineering discipline, code style, workflows, ctx, authorship)
-rules/local.md, rules/local/     gitignored machine-specific rules managed with /add-rule
 skills/<name>/SKILL.md           shared workflow and composable skills
 claude/                          Claude Code setup linked into ~/.claude
   CLAUDE.md, settings.json
@@ -27,7 +26,7 @@ antigravity/                     Antigravity CLI plugin linked into ~/.gemini/co
   agents/<name>.md
   hooks/
 bin/                             CLI tools, currently ctx
-repos/                           gitignored project clones and session handoffs
+workspace/                       gitignored repos/ (project clones), handoffs/, and rules/ (local machine rules)
 ```
 
 ## New machine
@@ -67,18 +66,18 @@ SHA-256, and uses it. If the download fails, it falls back to `jq` on `PATH`.
   `~/.gemini/antigravity-cli/skills/` so Nexus skills take priority over
   `~/.agents/skills/` in Antigravity CLI. Warns if a same-named skill exists
   in `~/.agents/skills/` or `~/.gemini/skills/`.
-- Creates an empty `rules/local.md` when absent without overwriting existing
+- Creates an empty `workspace/rules/local.md` when absent without overwriting existing
   local rules.
 - For Claude Code, symlinks `claude/CLAUDE.md`, `claude/skills/*`,
   `claude/mods/*`, `claude/hooks/*`, and `claude/agents` as `agents/nexus`,
-  symlinks `~/.claude/rules/nexus-local.md` to `rules/local.md`, and merges
+  symlinks `~/.claude/rules/nexus-local.md` to `workspace/rules/local.md`, and merges
   `claude/settings.json` into `~/.claude/settings.json`. Repo keys win,
   local-only keys stay, and `{{HOME}}`, `{{CLAUDE_CONFIG_DIR}}`, and
   `{{NEXUS}}` expand. Arrays such as `permissions.deny` replace whole, and keys
   removed from the repo stay on machines that already had them.
 - For Antigravity CLI, symlinks `antigravity/` to
   `~/.gemini/config/plugins/nexus`, symlinks
-  `~/.gemini/config/nexus-local.md` to `rules/local.md`, and writes
+  `~/.gemini/config/nexus-local.md` to `workspace/rules/local.md`, and writes
   `~/.gemini/config/rules/nexus-local.md` so machine-specific rules apply in
   every session.
 - Links each file in `bin/` into `~/.local/bin` or `$NEXUS_BIN_DIR`.
@@ -100,12 +99,12 @@ Optional environment variables override the default paths:
 ## Working on a project
 
 ```sh
-git clone <url> ~/nexus/repos/<name>
-cd ~/nexus/repos/<name>
+git clone <url> ~/nexus/workspace/repos/<name>
+cd ~/nexus/workspace/repos/<name>
 claude   # or: agy
 ```
 
-To move an existing clone, `mv` it into `repos/`. If worktrees moved with it,
+To move an existing clone, `mv` it into `workspace/repos/`. If worktrees moved with it,
 run `git worktree repair <path>` in it with the new path of each worktree.
 Claude Code stores session history per absolute path, so sessions from an old
 location do not show up under the new one.
@@ -113,9 +112,9 @@ location do not show up under the new one.
 Under Claude Code, `~/nexus/CLAUDE.md` loads from parent directories. Under
 Antigravity CLI, workspace rule walking stops at each repo's `.git`, so the
 `nexus` global plugin provides the workspace instructions and global rules
-across every session under `repos/`.
+across every session under `workspace/repos/`.
 
-You can keep an optional gitignored `repos/INDEX.md` (for example, listing
+You can keep an optional gitignored `workspace/repos/INDEX.md` (for example, listing
 `my-project` stacks, doc paths, and test commands) so agents working from
 `~/nexus` can locate and switch projects without scanning every repo.
 
@@ -138,7 +137,7 @@ You can keep an optional gitignored `repos/INDEX.md` (for example, listing
     `reflect`, `correct`, `add-rule`, `improve-codebase-architecture`,
     `create-verification-skill`, `maintain-verification-skill`, and
     `writing-for-agents` to update repo guardrails and skills, and routes
-    machine-specific friction to `rules/local.md`.
+    machine-specific friction to `workspace/rules/local.md`.
 - Composable skills in `skills/`. Available on their own or inside workflows:
   `grilling`, `domain-modeling`, `codebase-design`, `to-spec`, `to-tickets`,
   `prototype`, `tdd`, `diagnosing-bugs`, `architect`, `code-review`,
@@ -148,7 +147,7 @@ You can keep an optional gitignored `repos/INDEX.md` (for example, listing
   `writing-for-agents`, `handoff`, `time-machine`, `skill-doctor`, and
   `unslop`.
 - `/handoff`. Writes a compact handoff file under
-  `~/nexus/repos/handoffs/<project-slug>/` and prints commands to start a
+  `~/nexus/workspace/handoffs/<project-slug>/` and prints commands to start a
   fresh session with it. To auto-inject the newest pending handoff on `/clear`,
   `/new`, or session start instead, install the optional `SessionStart` hook
   once from `~/nexus`:
@@ -166,7 +165,7 @@ You can keep an optional gitignored `repos/INDEX.md` (for example, listing
   Antigravity CLI session history, drafts skill edits, and renders a local
   HTML report.
 - `/add-rule`. Drafts verified, compact diffs for untracked
-  `~/nexus/rules/local.md` and disclosed `~/nexus/rules/local/<topic>.md`
+  `~/nexus/workspace/rules/local.md` and disclosed `~/nexus/workspace/rules/local/<topic>.md`
   topic files so machine-specific constraints load only on that machine.
 - Shared sub-agents. Both harnesses define `implementer` for executing one
   already-planned change, `reviewer` for read-only diff review, `test-runner`
@@ -226,7 +225,7 @@ accumulate.
 | `skills/handoff` | `~/.claude/skills/handoff`, `~/.gemini/config/skills/handoff`, `~/.gemini/antigravity-cli/skills/handoff` | `/handoff` writes a handoff file and hooks or spawns a fresh background Claude session |
 | `skills/time-machine` | `~/.claude/skills/time-machine`, `~/.gemini/config/skills/time-machine`, `~/.gemini/antigravity-cli/skills/time-machine` | `/time-machine` reports past work from Claude Code, Antigravity CLI, and git history |
 | `skills/skill-doctor` | `~/.claude/skills/skill-doctor`, `~/.gemini/config/skills/skill-doctor`, `~/.gemini/antigravity-cli/skills/skill-doctor` | `/skill-doctor` grades installed skills from local session history and renders an HTML report |
-| `skills/add-rule` | `~/.claude/skills/add-rule`, `~/.gemini/config/skills/add-rule`, `~/.gemini/antigravity-cli/skills/add-rule` | `/add-rule` records machine-specific constraints in untracked `rules/local.md` and `rules/local/<topic>.md` |
+| `skills/add-rule` | `~/.claude/skills/add-rule`, `~/.gemini/config/skills/add-rule`, `~/.gemini/antigravity-cli/skills/add-rule` | `/add-rule` records machine-specific constraints in untracked `workspace/rules/local.md` and `workspace/rules/local/<topic>.md` |
 | `skills/unslop` | `~/.claude/skills/unslop`, `~/.gemini/config/skills/unslop`, `~/.gemini/antigravity-cli/skills/unslop` | Writing rules that strip AI patterns from prose |
 | `claude/CLAUDE.md` | `~/.claude/CLAUDE.md` | Imports `nexus-global.md` and `unslop`, plus Claude delegation rules |
 | `claude/settings.json` | merged into `~/.claude/settings.json` | Model, effort, permission mode, denied tools, hooks, plugins |
@@ -237,7 +236,7 @@ accumulate.
 | `antigravity/` | `~/.gemini/config/plugins/nexus` | Antigravity plugin: rules, `bg-session` skill, sub-agents (`implementer`, `reviewer`, `test-runner`, `comment-sicko`), `PreInvocation` context alert hook |
 | `bin/ctx` | `~/.local/bin/ctx` | Prints context-window usage for Claude Code or Antigravity CLI |
 
-Not tracked: `rules/local.md`, `rules/local/`, `repos/handoffs/`,
+Not tracked: `workspace/rules/local.md`, `workspace/rules/local/`, `workspace/handoffs/`,
 `~/.claude/rules/nexus-local.md`, `~/.gemini/config/nexus-local.md`,
 `~/.gemini/config/rules/nexus-local.md`, `~/.claude.json`,
 `~/.gemini/config/config.json`, session history, caches, and
@@ -250,7 +249,7 @@ Conventions live in `.claude/rules/authoring.md` and `.agents/rules/authoring.md
 
 - Shared skill. Create `skills/<name>/SKILL.md`, then run `./install.sh`.
 - Shared rule. Edit `rules/global.md`.
-- Local machine rule. Run `/add-rule`, or edit `rules/local.md` and `rules/local/<topic>.md`.
+- Local machine rule. Run `/add-rule`, or edit `workspace/rules/local.md` and `workspace/rules/local/<topic>.md`.
 - Claude sub-agent. Create `claude/agents/<name>.md`; changes apply live with no reinstall.
 - Antigravity sub-agent. Create `antigravity/agents/<name>.md`; changes apply live with no reinstall.
 - Claude mod or hook. Add under `claude/mods/` or `claude/hooks/`, register hooks in `claude/settings.json`, and run `./install.sh`.

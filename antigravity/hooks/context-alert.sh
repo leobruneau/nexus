@@ -31,6 +31,9 @@ done < <("$jq" -r '[.conversationId // "", .transcriptPath // ""] | @tsv' <<<"$i
 
 [[ "$session" =~ ^[A-Za-z0-9._-]+$ && -f "$transcript" ]] || noop
 
+# Sub-sessions start with a SYSTEM_MESSAGE from their sender; main sessions start with USER_INPUT.
+head -n 1 "$transcript" | "$jq" -e '.type == "SYSTEM_MESSAGE" and ((.content // "") | contains("sender="))' >/dev/null 2>&1 && noop
+
 # Context size on the last model response is input + cache_read + output tokens.
 # Skip 0-token/synthetic entries so high-water state does not reset spuriously.
 tokens="$(tail -n 500 "$transcript" | "$jq" -Rn '

@@ -31,7 +31,7 @@ Also check verification coverage in the target repo. If no `verify-*` skill exis
 
 Read and follow `../add-rule/SKILL.md` for verification, tier placement, and wording, holding any writes until user approval in the final triage step.
 
-Route friction caused by this machine or cluster environment, such as login-node compute limits, scratch or quota paths, local tool locations, container runtimes, proxies, or local dataset mounts, to `~/nexus/rules/local.md` and `~/nexus/rules/local/<topic>.md`.
+Route friction caused by this machine or cluster environment, such as login-node compute limits, scratch or quota paths, local tool locations, container runtimes, proxies, or local dataset mounts, to `~/nexus/workspace/rules/local.md` and `~/nexus/workspace/rules/local/<topic>.md`.
 
 Keep machine-specific paths and host quirks out of tracked repo docs and shared Nexus skills.
 
@@ -46,7 +46,7 @@ Identify durable, cross-project improvements for skills in `~/nexus/skills/` or 
 Present all candidates under five headings:
 
 - **Accepted, repo guardrails.** Concrete fixes in the target repo, ordered by the enforcement hierarchy above, including any `verify-*` skill work.
-- **Accepted, local machine rules.** Concrete diffs for `~/nexus/rules/local.md` and `~/nexus/rules/local/<topic>.md`, with the resulting line count of `local.md`.
+- **Accepted, local machine rules.** Concrete diffs for `~/nexus/workspace/rules/local.md` and `~/nexus/workspace/rules/local/<topic>.md`, with the resulting line count of `local.md`.
 - **Accepted, Nexus skill edits.** Concrete edits to `~/nexus/skills/` or `~/nexus/claude/skills/`.
 - **Rejected.** Candidates dropped as one-off noise, already enforced, or low-value bloat, with a one-line reason each.
 - **Backlog.** Real issues worth tracking later that fall outside this pass.
