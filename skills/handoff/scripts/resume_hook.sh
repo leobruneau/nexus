@@ -37,25 +37,50 @@ if isinstance(cwd, str) and len(cwd) > 1:
     cwd = cwd.rstrip("/")
 
 slug = cwd.replace("/", "-")
-shared_root = Path(os.environ.get("NEXUS_HANDOFF_DIR") or (Path.home() / ".local" / "share" / "nexus" / "handoffs"))
-claude_root = Path(os.environ.get("CLAUDE_CONFIG_DIR") or (Path.home() / ".claude")) / "handoffs"
+
+repos_handoffs_root = Path.home() / "nexus" / "repos" / "handoffs"
+if len(sys.argv) > 1 and sys.argv[1]:
+    script_path = Path(sys.argv[1]).resolve()
+    if len(script_path.parents) > 3 and script_path.parents[2].name == "skills":
+        repos_handoffs_root = script_path.parents[3] / "repos" / "handoffs"
+
+env_handoff_dir = os.environ.get("NEXUS_HANDOFF_DIR")
+if env_handoff_dir:
+    roots = (Path(env_handoff_dir),)
+else:
+    legacy_shared_root = (
+        Path(os.environ.get("NEXUS_DATA_DIR") or (Path.home() / ".local" / "share" / "nexus"))
+        / "handoffs"
+    )
+    claude_root = (
+        Path(os.environ.get("CLAUDE_CONFIG_DIR") or (Path.home() / ".claude"))
+        / "handoffs"
+    )
+    roots = (repos_handoffs_root, legacy_shared_root, claude_root)
 
 candidates = []
-for root in (shared_root, claude_root):
+seen = set()
+for root in roots:
     d = root / slug
     if d.is_dir():
-        md_files = [p for p in d.glob("*.md") if p.is_file()]
-        if md_files:
-            candidates = md_files
-            break
+        for p in d.glob("*.md"):
+            try:
+                real = p.resolve()
+                if real in seen or not p.is_file():
+                    continue
+                mtime = p.stat().st_mtime
+            except OSError:
+                continue
+            seen.add(real)
+            candidates.append((mtime, p))
 
 if not candidates:
     if is_agy:
         print("{}")
     sys.exit(0)
 
-candidates.sort(key=lambda p: p.stat().st_mtime, reverse=True)
-newest = candidates[0]
+candidates.sort(key=lambda item: item[0], reverse=True)
+newest = candidates[0][1]
 newest_done = newest.with_name(newest.name + ".done")
 
 try:
@@ -65,7 +90,7 @@ except OSError:
         print("{}")
     sys.exit(0)
 
-for stale in candidates[1:]:
+for _, stale in candidates[1:]:
     try:
         os.replace(stale, stale.with_name(stale.name + ".done"))
     except OSError:
@@ -88,4 +113,4 @@ if is_agy:
     }))
 else:
     print(msg)
-'
+' "${BASH_SOURCE[0]}"

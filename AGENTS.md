@@ -14,7 +14,8 @@ Paths are relative to the nexus root, the folder that holds this file.
 | Claude Code config | `claude/CLAUDE.md`, `claude/settings.json`, `claude/hooks/`, `claude/agents/`, `claude/mods/` |
 | Antigravity CLI plugin | `antigravity/plugin.json`, `antigravity/rules/AGENTS.md`, `antigravity/agents/`, `antigravity/skills/`, `antigravity/hooks.json`, `antigravity/hooks/` |
 | CLI tools | `bin/` |
-| Projects | `repos/<name>/` (optional local index in `repos/INDEX.md`) |
+| Projects | `repos/<name>/`, optional local index in `repos/INDEX.md` |
+| Session handoffs | `repos/handoffs/<project-slug>/` |
 | Machine setup | `SETUP.md` |
 
 - In `repos/<name>`, stay in that repo. Its own `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, and `README.md` describe it. Touch other repos only when asked.

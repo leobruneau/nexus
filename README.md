@@ -27,7 +27,7 @@ antigravity/                     Antigravity CLI plugin linked into ~/.gemini/co
   agents/<name>.md
   hooks/
 bin/                             CLI tools, currently ctx
-repos/                           gitignored, one clone per project
+repos/                           gitignored project clones and session handoffs
 ```
 
 ## New machine
@@ -148,7 +148,7 @@ You can keep an optional gitignored `repos/INDEX.md` (for example, listing
   `writing-for-agents`, `handoff`, `time-machine`, `skill-doctor`, and
   `unslop`.
 - `/handoff`. Writes a compact handoff file under
-  `~/.local/share/nexus/handoffs/<project-slug>/` and prints commands to start a
+  `~/nexus/repos/handoffs/<project-slug>/` and prints commands to start a
   fresh session with it. To auto-inject the newest pending handoff on `/clear`,
   `/new`, or session start instead, install the optional `SessionStart` hook
   once from `~/nexus`:
@@ -237,9 +237,10 @@ accumulate.
 | `antigravity/` | `~/.gemini/config/plugins/nexus` | Antigravity plugin: rules, `bg-session` skill, sub-agents (`implementer`, `reviewer`, `test-runner`, `comment-sicko`), `PreInvocation` context alert hook |
 | `bin/ctx` | `~/.local/bin/ctx` | Prints context-window usage for Claude Code or Antigravity CLI |
 
-Not tracked: `rules/local.md`, `rules/local/`, `~/.claude/rules/nexus-local.md`,
-`~/.gemini/config/nexus-local.md`, `~/.gemini/config/rules/nexus-local.md`,
-`~/.claude.json`, `~/.gemini/config/config.json`, session history, caches, and
+Not tracked: `rules/local.md`, `rules/local/`, `repos/handoffs/`,
+`~/.claude/rules/nexus-local.md`, `~/.gemini/config/nexus-local.md`,
+`~/.gemini/config/rules/nexus-local.md`, `~/.claude.json`,
+`~/.gemini/config/config.json`, session history, caches, and
 `~/.claude/skills/synced`. Marketplace plugins are listed in
 `claude/settings.json`, not copied.
 

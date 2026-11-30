@@ -44,11 +44,12 @@ a few tool calls re-grounding first, in parallel:
 
 ## 2. Write it
 
-Save to `~/.local/share/nexus/handoffs/<project-slug>/<YYYY-MM-DD-HHMM>-<topic>.md`,
-where `<project-slug>` is the absolute cwd with every `/` replaced by `-` (so
-`/home/u/repo` becomes `-home-u-repo`), which the resume hook in step 3 looks
-for. Keep handoffs out of the repo checkout so they never show up in
-`git status`. Create the directory with `mkdir -p`.
+Save to `~/nexus/repos/handoffs/<project-slug>/<YYYY-MM-DD-HHMM>-<topic>.md`,
+where `<project-slug>` is the absolute cwd with every `/` replaced by `-`, so
+`/path/to/my-project` becomes `-path-to-my-project`. `~/nexus/repos/` is
+gitignored in Nexus and sits outside each `~/nexus/repos/<name>/` checkout, so
+handoffs stay visible alongside your repos without appearing in `git status`.
+Create the directory with `mkdir -p`.
 
 Use this structure. Drop sections that are genuinely empty rather than padding
 them with "N/A". On a long session, empty "Dead ends" or "Decisions" sections
@@ -159,16 +160,16 @@ To run Route C:
 
 `spawn_claude.sh` atomically claims `.md` to `.md.done` before launching `claude --bg` (avoiding races with Route B's `SessionStart` hook), rolls back to `.md` if launch fails, and enforces a default chain limit of 5 (`HANDOFF_MAX_GEN`).
 
-**Route A: new terminal, handoff as the opening message** (nothing to install;
-skip Route A if you already installed Route B's hook so the new session does not
-receive the handoff twice):
+**Route A: new terminal, handoff as the opening message.** Nothing to install.
+Skip Route A if Route B's hook is already installed so the new session does not
+receive the handoff twice:
 
 ```bash
 # Claude Code:
-claude "$(cat "$HOME/.local/share/nexus/handoffs/<slug>/<file>.md")"
+claude "$(cat "$HOME/nexus/repos/handoffs/<slug>/<file>.md")"
 
 # Antigravity CLI:
-agy -i "$(cat "$HOME/.local/share/nexus/handoffs/<slug>/<file>.md")"
+agy -i "$(cat "$HOME/nexus/repos/handoffs/<slug>/<file>.md")"
 ```
 
 **Route B: auto-injected via `SessionStart` hook**: a `SessionStart` hook

@@ -49,7 +49,7 @@ When the user asks you to save their current setup, follow these steps.
 
 Track only shared rules, skills, sub-agents, hooks, mods, CLI tools, and
 sanitized `claude/settings.json` keys. Never copy `rules/local.md`,
-`rules/local/`, `~/.claude.json`, `~/.claude/history.jsonl`,
-`~/.claude/projects/`, `~/.gemini/config/config.json`,
-`~/.gemini/antigravity-cli/`, or other machine-local, account, and session
-data into this repo.
+`rules/local/`, `repos/handoffs/`, `~/.claude.json`,
+`~/.claude/history.jsonl`, `~/.claude/projects/`,
+`~/.gemini/config/config.json`, `~/.gemini/antigravity-cli/`, or other
+machine-local, account, and session data into this repo.
