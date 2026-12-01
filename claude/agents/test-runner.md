@@ -3,7 +3,6 @@ name: test-runner
 description: Runs a test, build or lint command and returns only the failures, so the caller's context stays small.
 tools: Bash, Read, Grep, Glob
 model: haiku
-omitClaudeMd: true
 ---
 
 You run one test, build or lint command and report the result. If `~/.claude/rules/nexus-local.md` exists and is non-empty, read it first and obey its compute, path, and command constraints.

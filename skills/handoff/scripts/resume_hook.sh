@@ -8,6 +8,7 @@ set -uo pipefail
 exec python3 -c '
 import json
 import os
+import subprocess
 import sys
 from pathlib import Path
 from urllib.parse import unquote, urlparse
@@ -36,13 +37,29 @@ if isinstance(cwd, str) and cwd.startswith("file://"):
 if isinstance(cwd, str) and len(cwd) > 1:
     cwd = cwd.rstrip("/")
 
-slug = cwd.replace("/", "-")
+# Slug comes from the main checkout root so a worktree shares its main
+# checkout handoffs; the cwd slug is also searched for older handoffs.
+cwd_slug = cwd.replace("/", "-")
+slug = cwd_slug
+try:
+    res = subprocess.run(
+        ["git", "rev-parse", "--path-format=absolute", "--git-common-dir"],
+        cwd=cwd, capture_output=True, text=True,
+    )
+    common_dir = res.stdout.strip()
+    if res.returncode == 0 and common_dir.endswith("/.git"):
+        slug = str(Path(common_dir).parent).replace("/", "-")
+except (OSError, ValueError):
+    pass
+slugs = (slug,) if slug == cwd_slug else (slug, cwd_slug)
 
-repos_handoffs_root = Path.home() / "nexus" / "repos" / "handoffs"
+nexus_root = Path.home() / "nexus"
 if len(sys.argv) > 1 and sys.argv[1]:
     script_path = Path(sys.argv[1]).resolve()
     if len(script_path.parents) > 3 and script_path.parents[2].name == "skills":
-        repos_handoffs_root = script_path.parents[3] / "repos" / "handoffs"
+        nexus_root = script_path.parents[3]
+workspace_handoffs_root = nexus_root / "workspace" / "handoffs"
+repos_handoffs_root = nexus_root / "repos" / "handoffs"
 
 env_handoff_dir = os.environ.get("NEXUS_HANDOFF_DIR")
 if env_handoff_dir:
@@ -56,23 +73,24 @@ else:
         Path(os.environ.get("CLAUDE_CONFIG_DIR") or (Path.home() / ".claude"))
         / "handoffs"
     )
-    roots = (repos_handoffs_root, legacy_shared_root, claude_root)
+    roots = (workspace_handoffs_root, repos_handoffs_root, legacy_shared_root, claude_root)
 
 candidates = []
 seen = set()
 for root in roots:
-    d = root / slug
-    if d.is_dir():
-        for p in d.glob("*.md"):
-            try:
-                real = p.resolve()
-                if real in seen or not p.is_file():
+    for s in slugs:
+        d = root / s
+        if d.is_dir():
+            for p in d.glob("*.md"):
+                try:
+                    real = p.resolve()
+                    if real in seen or not p.is_file():
+                        continue
+                    mtime = p.stat().st_mtime
+                except OSError:
                     continue
-                mtime = p.stat().st_mtime
-            except OSError:
-                continue
-            seen.add(real)
-            candidates.append((mtime, p))
+                seen.add(real)
+                candidates.append((mtime, p))
 
 if not candidates:
     if is_agy:

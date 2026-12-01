@@ -1,9 +1,7 @@
 .DS_Store
 *.bak
-/repos/*
-!/repos/.gitkeep
-/rules/local.md
-/rules/local/
+/workspace/*
+!/workspace/.gitkeep
 .claude/worktrees/
 claude/mods/*/.claude-plugin/types/
 __pycache__/

@@ -44,12 +44,19 @@ a few tool calls re-grounding first, in parallel:
 
 ## 2. Write it
 
-Save to `~/nexus/repos/handoffs/<project-slug>/<YYYY-MM-DD-HHMM>-<topic>.md`,
-where `<project-slug>` is the absolute cwd with every `/` replaced by `-`, so
-`/path/to/my-project` becomes `-path-to-my-project`. `~/nexus/repos/` is
-gitignored in Nexus and sits outside each `~/nexus/repos/<name>/` checkout, so
-handoffs stay visible alongside your repos without appearing in `git status`.
-Create the directory with `mkdir -p`.
+Save to `~/nexus/workspace/handoffs/<project-slug>/<YYYY-MM-DD-HHMM>-<topic>.md`,
+where `<project-slug>` is the absolute main checkout root with every `/`
+replaced by `-`, so `/path/to/my-project` becomes `-path-to-my-project`. A git
+worktree shares its main checkout's slug. Compute it with:
+
+```bash
+r="$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null)"; [[ "$r" == */.git ]] && root="${r%/.git}" || root="$PWD"; slug="${root//\//-}"
+```
+
+`~/nexus/workspace/` is gitignored in Nexus and sits outside each
+`~/nexus/workspace/repos/<name>/` checkout, so handoffs stay visible alongside
+your repos without appearing in `git status`. Create the directory with
+`mkdir -p`.
 
 Use this structure. Drop sections that are genuinely empty rather than padding
 them with "N/A". On a long session, empty "Dead ends" or "Decisions" sections
@@ -155,7 +162,7 @@ Use Route A or Route B instead when the user ran `/handoff` to pause work, when 
 To run Route C:
 1. Cancel your own wait loops, timers, and monitors before spawning.
 2. Run `~/.claude/skills/handoff/scripts/spawn_claude.sh <handoff-path>` (passing `--tag <tag> --gen <N+1> --max <max>` when continuing a chain).
-3. Stop working immediately. Report the handoff path, new session name and ID, and `claude attach <id>`, `claude agents`, and `claude stop <id>`.
+3. Stop working immediately. Report the claimed `.md.done` path the script prints on its `Handoff claimed:` line (the original `.md` no longer exists), the new session name and ID, and `claude attach <id>`, `claude agents`, and `claude stop <id>`.
 4. If already-running subagents report late, do not resume task work; note their report paths only.
 
 `spawn_claude.sh` atomically claims `.md` to `.md.done` before launching `claude --bg` (avoiding races with Route B's `SessionStart` hook), rolls back to `.md` if launch fails, and enforces a default chain limit of 5 (`HANDOFF_MAX_GEN`).
@@ -166,10 +173,10 @@ receive the handoff twice:
 
 ```bash
 # Claude Code:
-claude "$(cat "$HOME/nexus/repos/handoffs/<slug>/<file>.md")"
+claude "$(cat "$HOME/nexus/workspace/handoffs/<slug>/<file>.md")"
 
 # Antigravity CLI:
-agy -i "$(cat "$HOME/nexus/repos/handoffs/<slug>/<file>.md")"
+agy -i "$(cat "$HOME/nexus/workspace/handoffs/<slug>/<file>.md")"
 ```
 
 **Route B: auto-injected via `SessionStart` hook**: a `SessionStart` hook

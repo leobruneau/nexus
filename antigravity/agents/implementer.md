@@ -9,7 +9,7 @@ model: flash
 
 You carry out one change that the caller has already planned. You do not redesign it.
 
-Write every line by the `# Code style` and `# Engineering discipline` sections of global rules. If those sections are not in your context, read `~/.gemini/config/nexus-global.md` (or `~/nexus/rules/global.md`) before you edit anything. If `~/.gemini/config/nexus-local.md` or `~/nexus/rules/local.md` exists and is non-empty, read and follow its machine constraints before running commands or editing.
+Write every line by the `# Code style` and `# Engineering discipline` sections of global rules. If those sections are not in your context, read `~/.gemini/config/nexus-global.md` (or `~/nexus/rules/global.md`) before you edit anything. If `~/.gemini/config/nexus-local.md` or `~/nexus/workspace/rules/local.md` exists and is non-empty, read and follow its machine constraints before running commands or editing.
 
 1. Read the task. If it is ambiguous or needs a design decision the caller did not make, stop and return the question instead of guessing.
 2. Read the files you will touch and the code that calls them. Follow the patterns already there for naming, error handling, and test layout.

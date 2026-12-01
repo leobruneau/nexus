@@ -31,7 +31,7 @@ Follow these steps when the user asks you to set up this machine from nexus.
 8. Report any backup folder path printed by `install.sh`.
 9. If this machine has platform constraints such as cluster queues, scratch
    quotas, or non-standard tool paths, suggest running `/add-rule` to record
-   them in untracked `~/nexus/rules/local.md` and `~/nexus/rules/local/`.
+   them in untracked `~/nexus/workspace/rules/local.md` and `~/nexus/workspace/rules/local/`.
 
 ## Saving local setup changes
 
@@ -48,8 +48,8 @@ When the user asks you to save their current setup, follow these steps.
    `main`, only after the user approves.
 
 Track only shared rules, skills, sub-agents, hooks, mods, CLI tools, and
-sanitized `claude/settings.json` keys. Never copy `rules/local.md`,
-`rules/local/`, `repos/handoffs/`, `~/.claude.json`,
+sanitized `claude/settings.json` keys. Never copy `workspace/rules/local.md`,
+`workspace/rules/local/`, `workspace/handoffs/`, `~/.claude.json`,
 `~/.claude/history.jsonl`, `~/.claude/projects/`,
 `~/.gemini/config/config.json`, `~/.gemini/antigravity-cli/`, or other
 machine-local, account, and session data into this repo.

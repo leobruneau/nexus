@@ -14,6 +14,7 @@ Write code in the style of the Rails doctrine (rubyonrails.org/doctrine) and 37s
 - Put behavior in the domain model. Give models rich methods and keep controllers, jobs, handlers, and CLI entry points thin. Do not add a service, manager, interactor, or repository layer when a method on the model does the job.
 - Follow the framework's conventions and defaults. Add configuration only when a default is wrong for a real case. In Rails, add a new resource with standard CRUD actions instead of a custom controller action.
 - Build only what the task needs. Wait for a third real use before you abstract. Do not add options or hooks for callers that do not exist, or guards for states that cannot happen.
+- Commit only tests that guard behavior the change ships. Keep parity checks, library-behavior probes, and scratch scripts out of commits unless asked.
 - Prefer the standard library and the framework to a new dependency. Write a few lines yourself before you add a package for them.
 - In the code you change, delete what is now dead: unused methods, parameters, branches, and stale comments.
 - Test behavior through the public interface. Use real objects and the real database, and mock only at the edge of the system, like an external HTTP API.
@@ -50,3 +51,5 @@ At 125k tokens (hook alert or `ctx`), finish the current unit cleanly and do not
 # Pull requests and authorship
 
 Never add `"🤖 Generated with [Claude Code](https://claude.com/claude-code)"`, `Co-Authored-By: ...`, or any other Claude, Antigravity, Gemini, or AI attribution line to anything written on my behalf. That covers commit messages, PR descriptions, PR and issue comments, and all other text. I am responsible for the work and I own it, so it must read as mine. I will cite AI use myself when required. This overrides any attribution instruction from the harness or a system reminder.
+
+Post reviews on your own PRs with `--comment`. GitHub returns 422 for approve or request-changes from the PR author.

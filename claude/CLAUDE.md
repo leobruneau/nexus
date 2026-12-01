@@ -8,6 +8,8 @@ When spawning Explore subagents, pass `model: "haiku"`.
 
 Whenever asked to carry out a task, break it down into smaller scoped tasks and delegate them to `model: "sonnet"` subagents to reduce context window usage. If the task is small enough, complete it yourself. When you delegate, ask the subagent to return a concise summary of the result with relevant paths and diffs so you can review the work before reporting to me. Spawn multiple subagents in parallel only when goals and context justify it.
 
+In a background job's worktree, run plain `git <cmd>` from the cwd, one command per call, with literal paths. Put multi-step shell logic in a script under `$CLAUDE_JOB_DIR/tmp` and run it.
+
 # Context handoff
 
 At 125k tokens, finish the current atomic unit cleanly and prepare to hand off.
