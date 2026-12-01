@@ -10,6 +10,8 @@ Turn a rough idea or request into a shared domain model, settled architecture, s
 
 ## Workflow
 
+Keep your own context for decisions. Send all exploration and research to read-only subagents and ask for conclusions with file paths, never file dumps. Write each artifact (glossary entry, ADR, spec, plan) to disk the moment it settles, so a handoff loses nothing.
+
 ### 1. Ground on repo state
 
 Read `AGENTS.md` or `CLAUDE.md`, `GLOSSARY.md` or `GLOSSARY-MAP.md`, and any existing ADRs under `docs/adr/`. Dispatch a read-only subagent to gather codebase facts such as existing modules, patterns, seams, and tests, so you ask the user only for decisions and never for facts the repo already holds.
@@ -35,11 +37,17 @@ Skip either branch if the change fits cleanly into existing modules with no open
 
 Read and run `../to-spec/SKILL.md` to turn the settled conversation, glossary terms, ADRs, and key prototype decisions into a spec. Confirm the proposed testing seams with the user before moving on.
 
-### 5. Slice into tickets
+For work spanning several PRs, write a master `PLAN.md` (goal, ordering, shared decisions) plus one sub-plan file per PR, each self-contained enough for a fresh session to implement alone.
+
+### 5. Checkpoint context
+
+Run `ctx` once the spec and plans are on disk. The spec is a finished unit, so past 125k tokens start nothing new here: write a handoff with the `handoff` skill that points to the spec, master plan, and sub-plan files and lists the remaining steps (slicing, close), then stop.
+
+### 6. Slice into tickets
 
 Read and run `../to-tickets/SKILL.md` to break the spec into tracer-bullet vertical slices with explicit blocking edges, or expand-contract batches when the work is a wide mechanical refactor. Present the breakdown, confirm granularity and blocking edges with the user, and publish the tickets.
 
-### 6. Close with concrete handoff pointers
+### 7. Close with concrete handoff pointers
 
 End with a compact handoff listing:
 
