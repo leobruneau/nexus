@@ -148,8 +148,8 @@ You can keep an optional gitignored `workspace/repos/INDEX.md` (for example, lis
   `unslop`.
 - `/handoff`. Writes a compact handoff file under
   `~/nexus/workspace/handoffs/<project-slug>/` and prints commands to start a
-  fresh session with it. To auto-inject the newest pending handoff on `/clear`,
-  `/new`, or session start instead, install the optional `SessionStart` hook
+  fresh session with it. To list pending handoffs at session start (type `continue` after `/clear` or
+  `/new` to resume the newest), install the optional `SessionStart` hook
   once from `~/nexus`:
 
   ```sh

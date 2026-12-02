@@ -165,7 +165,7 @@ To run Route C:
 3. Stop working immediately. Report the claimed `.md.done` path the script prints on its `Handoff claimed:` line (the original `.md` no longer exists), the new session name and ID, and `claude attach <id>`, `claude agents`, and `claude stop <id>`.
 4. If already-running subagents report late, do not resume task work; note their report paths only.
 
-`spawn_claude.sh` atomically claims `.md` to `.md.done` before launching `claude --bg` (avoiding races with Route B's `SessionStart` hook), rolls back to `.md` if launch fails, and enforces a default chain limit of 5 (`HANDOFF_MAX_GEN`).
+`spawn_claude.sh` atomically claims `.md` to `.md.done` before launching `claude --bg` (avoiding races with a Route B session claiming the same file), rolls back to `.md` if launch fails, and enforces a default chain limit of 5 (`HANDOFF_MAX_GEN`).
 
 **Route A: new terminal, handoff as the opening message.** Nothing to install.
 Skip Route A if Route B's hook is already installed so the new session does not
@@ -180,9 +180,11 @@ agy -i "$(cat "$HOME/nexus/workspace/handoffs/<slug>/<file>.md")"
 ```
 
 **Route B: auto-injected via `SessionStart` hook**: a `SessionStart` hook
-points the fresh session at the newest unconsumed handoff and tells it to read
-the file in full, then marks it `.md.done` (along with any older stale `.md`
-files in that directory) so it never leaks into later sessions. It does *not*
+lists the newest pending handoffs (up to 3) and tells the session to claim the
+newest only when the user's first message asks to continue or resume. The
+session then renames it to `.md.done` with `mv` and reads it in full. Sessions
+started for other work, or whose first message names a handoff file, leave the
+files untouched. The hook itself never renames anything, and it does *not*
 `cat` the handoff into stdout, because large hook outputs can be truncated.
 `scripts/resume_hook.sh` in this skill handles both Claude Code and Antigravity
 CLI. Install once (idempotent, updates `~/.claude/settings.json` and/or
@@ -194,8 +196,8 @@ bash scripts/install_hook.sh
 ```
 
 Once installed, run `/clear` (or `/new` in Antigravity CLI, or open a new session
-in the same workspace) and the fresh agent opens with the handoff pointer
-already in context. Offer the install once; if the user declines, Route A covers
+in the same workspace) and type `continue`; the fresh agent has the pending
+handoff paths already in context. Offer the install once; if the user declines, Route A covers
 everything.
 
 ## Notes

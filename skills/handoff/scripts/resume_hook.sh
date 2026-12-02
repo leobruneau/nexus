@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
 # SessionStart hook for Claude Code and Antigravity CLI.
-# If a handoff is pending for this project, rename it to .md.done (and mark any
-# older stale .md files .done so they do not leak) and point the fresh session
-# at the newest handoff file.
+# If handoffs are pending for this project, list the newest and tell the session
+# to claim one only when the user asks to resume. The hook never renames files.
 set -uo pipefail
 
 exec python3 -c '
@@ -98,27 +97,24 @@ if not candidates:
     sys.exit(0)
 
 candidates.sort(key=lambda item: item[0], reverse=True)
-newest = candidates[0][1]
-newest_done = newest.with_name(newest.name + ".done")
-
-try:
-    os.replace(newest, newest_done)
-except OSError:
-    if is_agy:
-        print("{}")
-    sys.exit(0)
-
-for _, stale in candidates[1:]:
-    try:
-        os.replace(stale, stale.with_name(stale.name + ".done"))
-    except OSError:
-        pass
+shown = [str(p) for _, p in candidates[:3]]
+extra = len(candidates) - len(shown)
+listing = "\n".join(f"    {p}" for p in shown)
+if extra > 0:
+    listing += f"\n    (and {extra} more, older)"
 
 msg = (
-    "A handoff was left for you by the previous session.\n"
-    "Before doing anything else, read it IN FULL:\n\n"
-    f"    {newest_done}\n\n"
-    "Treat it as the current task state and continue from its \"Next action\"."
+    "Pending handoffs exist for this project, newest first:\n\n"
+    f"{listing}\n\n"
+    "Do not read or claim them unless the first user message asks to continue "
+    "or resume without naming another file or task. In that case:\n"
+    "1. Claim the newest before doing anything else: "
+    f"mv {shown[0]} {shown[0]}.done\n"
+    "   If the mv fails, another session claimed it: tell the user and stop.\n"
+    "2. Read the .done file IN FULL.\n"
+    "3. Continue from its \"Next action\".\n"
+    "If the user names a handoff file or asks for other work, follow the user "
+    "and leave these files untouched (a background spawn may be about to claim them)."
 )
 
 if is_agy:
