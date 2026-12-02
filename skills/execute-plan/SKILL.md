@@ -6,7 +6,9 @@ disable-model-invocation: true
 
 # Execute plan
 
-Drive a settled spec and ticket graph to a verified, reviewed integration branch and PR. You act as the coordinator. Keep your own context lean by delegating implementation to `implementer` subagents and verification to `test-runner` subagents.
+Drive a settled spec and ticket graph to a verified, reviewed integration branch and PR. You act as the coordinator. Keep your own context lean by delegating implementation to `implementer` subagents and verification to `test-runner` subagents. Review diffs and summaries instead of re-reading large files, and never set up or debug a test environment yourself.
+
+Hand off at the context threshold only when no subagent is running. Wait for running subagents, review their results, then hand off.
 
 ## Workflow
 
@@ -38,13 +40,14 @@ For each ticket in the batch:
    - `../tdd/SKILL.md` to drive the slice test-first.
    - `../diagnosing-bugs/SKILL.md` if it hits a stubborn failure.
 3. State explicitly that the `implementer` works only in its assigned worktree and never commits, pushes, or opens PRs.
+4. When the repo or global rules forbid AI attribution, add to the brief: "No commit trailers or AI attribution anywhere." Commits you make follow the same rule, so no branch rewrite is needed later.
 
 ### 5. Gate and merge per ticket
 
 As each `implementer` finishes, process its worktree before accepting the ticket:
 
 1. Inspect `git diff --stat` and read risky hunks in the ticket worktree.
-2. Run `test-runner` in the ticket worktree on the relevant test, build, and lint commands. If checks fail, send one targeted fix pass to an `implementer` in that worktree and re-run `test-runner`.
+2. Run `test-runner` in the ticket worktree on the relevant test, build, and lint commands. The `test-runner` owns environment setup: venv, dependencies, and finding the right runner. If checks fail, send one targeted fix pass to an `implementer` in that worktree and re-run `test-runner`.
 3. Stage and commit the verified changes on the ticket branch, merge into the integration branch, and run `test-runner` on the integration branch if multiple tickets merged in the same wave.
 4. Remove the ticket worktree with `git worktree remove <path>` and delete its temporary branch.
 5. Append a row to `decisions.tsv` recording the ticket ID, status, checks run, and notable trade-offs.

@@ -79,6 +79,20 @@ Present the two reports under `## Standards` and `## Spec` headings, verbatim or
 
 End with a one-line summary: total findings per axis, and the worst issue _within each axis_ (if any). Don't pick a single winner across axes: that's the reranking the separation exists to prevent.
 
+## Multi-PR mode
+
+Use this when the user gives a list or range of PR numbers (for example `#44 to #51`, skipping closed ones). It replaces main steps 1, 2, and 4 per PR. Main steps 3 and 5 still apply.
+
+- **A. Pin each PR.** Run `gh pr view <N> --json baseRefName,baseRefOid,headRefName,headRefOid,title,body` and `git fetch origin pull/<N>/head`. The diff is `git diff <baseRefOid>...<headRefOid>`, fixed for the whole round. In a stack, check that `baseRefName` is the previous PR's `headRefName`. If every PR targets `main` instead, use the previous PR's `headRefOid` as the base, or each diff repeats the lower PRs.
+- **B. Collect earlier feedback.** Run `gh api --paginate repos/{owner}/{repo}/pulls/<N>/comments` for inline threads and `gh pr view <N> --json reviews,comments` for review bodies and states.
+- **C. Pick a run folder.** Use `.scratch/code-review/<run>/` (a date or round number). Save each reviewer's report there as `pr-<N>.md`, so a later round or a resumed session reads the files instead of re-extracting threads.
+- **D. Spawn one fresh read-only reviewer per PR**, in parallel, at the depth the user named (default high). One reviewer covering both axes is the exception to the two-subagent split, so a stack of PRs doesn't need twice as many subagents. It still writes the two sections separately. Brief each one with:
+
+   > Review PR `<N>` (`<title>`) at the fixed diff `git diff <base>...<headRefOid>`. Spec: `<PR body and linked issues>`. Standards sources and smell baseline: `<from main step 3>`. Earlier review threads: `<threads>`; mark each as resolved, still open, or not applicable, and do not re-report resolved ones. Return a report with `## Standards` and `## Spec` sections as in main step 4, plus `## Earlier findings`. Cite every finding as `file:line` at `<headRefOid>`. Effort: `<depth>`. Under 400 words.
+
+- **E. Verify before consolidating.** For each cited `file:line`, read it at `headRefOid` (`git show <headRefOid>:<file>`). Drop findings whose line or claim does not hold, and note the drop count per PR.
+- **F. Consolidate** into one summary ordered by PR number, each PR with its Standards and Spec findings and the one-line summary from main step 5. Post to GitHub only if the user asks.
+
 ## Why two axes
 
 A change can pass one axis and fail the other:
